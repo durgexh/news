@@ -11,5 +11,6 @@ data class NewsItem(
     val link: String,
     val sources: List<SourceInfo>,
     val imageUrl: String?,
-    val pubDate: String
+    val pubDate: String,
+    val publishedAt: Long = 0L
 )

@@ -1,18 +1,20 @@
 package com.newsapp.data.local
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
 import com.newsapp.data.NewsItem
 import com.newsapp.data.SourceInfo
 
-@Entity(tableName = "news_articles")
+@Entity(
+    tableName = "news_articles",
+    primaryKeys = ["link", "category", "country"]
+)
 data class NewsEntity(
-    @PrimaryKey
     val link: String,
     val title: String,
     val sources: List<SourceInfo>,
     val imageUrl: String?,
     val pubDate: String,
+    val publishedAt: Long = 0L,
     val category: String,
     val country: String,
     val timestamp: Long = System.currentTimeMillis()
@@ -23,7 +25,8 @@ data class NewsEntity(
             link = link,
             sources = sources,
             imageUrl = imageUrl,
-            pubDate = pubDate
+            pubDate = pubDate,
+            publishedAt = publishedAt
         )
     }
 }

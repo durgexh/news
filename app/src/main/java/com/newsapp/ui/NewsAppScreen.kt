@@ -52,6 +52,9 @@ import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.Brightness4
 import androidx.compose.material.icons.filled.Brightness7
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -77,13 +80,16 @@ fun NewsAppScreen(newsViewModel: NewsViewModel = hiltViewModel()) {
     fun getIconForCategory(category: String): ImageVector {
         return when {
             category.contains("Top Stories", true) || category.contains("Trending", true) -> Icons.Default.LocalFireDepartment
+            category.contains("World", true) || category.contains("Geopolitics", true) || category.contains("All News", true) -> Icons.Default.Language
             category.contains("Business", true) || category.contains("Finance", true) -> Icons.Default.Business
             category.contains("Technology", true) -> Icons.Default.Computer
             category.contains("Science", true) -> Icons.Default.Science
-            category.contains("Health", true) -> Icons.Default.LocalHospital
+            category.contains("Health", true) || category.contains("Medical", true) -> Icons.Default.LocalHospital
             category.contains("Sports", true) || category.contains("eSports", true) -> Icons.Default.SportsBaseball
+            category.contains("Entertainment", true) -> Icons.Default.Movie
+            category.contains("Crime", true) || category.contains("Law", true) -> Icons.Default.Gavel
             category.contains("Education", true) -> Icons.Default.School
-            category.contains("Weather", true) -> Icons.Default.Cloud
+            category.contains("Weather", true) || category.contains("Climate", true) -> Icons.Default.Cloud
             category.contains("Automobile", true) -> Icons.Default.DirectionsCar
             else -> Icons.Default.Article
         }
@@ -415,7 +421,9 @@ fun NewsAppScreen(newsViewModel: NewsViewModel = hiltViewModel()) {
             // News Feed Content
             val uiState by newsViewModel.uiState.collectAsState()
             
-            val isRefreshing = uiState is NewsUiState.Loading
+            val currentUiState = uiState
+            val isRefreshing = currentUiState is NewsUiState.Loading ||
+                (currentUiState is NewsUiState.Success && currentUiState.isRefreshing)
             val pullRefreshState = rememberPullRefreshState(
                 refreshing = isRefreshing,
                 onRefresh = { newsViewModel.refreshNews() }
@@ -429,7 +437,20 @@ fun NewsAppScreen(newsViewModel: NewsViewModel = hiltViewModel()) {
             ) {
                 when (val state = uiState) {
                     is NewsUiState.Loading -> {
-                        LazyColumn(modifier = Modifier.fillMaxSize()) { }
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            Column(
+                                modifier = Modifier.align(Alignment.Center),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    text = "Fetching latest news...",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                     is NewsUiState.Error -> {
                         Column(

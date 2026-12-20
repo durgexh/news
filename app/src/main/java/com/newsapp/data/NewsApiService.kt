@@ -1,9 +1,9 @@
 package com.newsapp.data
 
+import okhttp3.OkHttpClient
 import okhttp3.ResponseBody
 import retrofit2.Retrofit
 import retrofit2.http.GET
-import retrofit2.http.Query
 import retrofit2.http.Url
 
 interface NewsApiService {
@@ -13,9 +13,10 @@ interface NewsApiService {
     companion object {
         private const val BASE_URL = "https://news.google.com/"
 
-        fun create(): NewsApiService {
+        fun create(okHttpClient: OkHttpClient): NewsApiService {
             return Retrofit.Builder()
                 .baseUrl(BASE_URL)
+                .client(okHttpClient)
                 .build()
                 .create(NewsApiService::class.java)
         }
